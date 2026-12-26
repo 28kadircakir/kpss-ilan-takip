@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aktif KPSS İlanlarım</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --tag-bg: #eff6ff;
+      --tag-text: #1d4ed8;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px 16px 48px;
+    }
+    .container { max-width: 900px; margin: 0 auto; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    h1 { font-size: 1.35rem; font-weight: 700; }
+    .subtitle { font-size: 0.85rem; color: var(--muted); }
+    .btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      display: inline-block;
+      font-weight: 500;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .controls input, .controls select {
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--card);
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+    .controls input { flex: 1; min-width: 200px; }
+    .meta-bar {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .list { display: grid; gap: 12px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .kurum { font-size: 0.82rem; color: var(--muted); font-weight: 600; }
+    .kadro { font-size: 1.05rem; font-weight: 700; margin-top: 2px; }
+    .tags { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tag {
+      font-size: 0.78rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--tag-bg);
+      color: var(--tag-text);
+      font-weight: 500;
+    }
+    .tag-warn { background: var(--warn-bg); color: var(--warn-text); }
+    .card-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .empty {
+      background: var(--card);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Aktif KPSS İlanlarım</h1>
+        <div class="subtitle">P94: 73.95 · Genel Lise · Erkek · 19 Yaş · B Ehliyet · Hijyen Belgesi</div>
+      </div>
+      <button class="btn" id="refreshBtn">Yenile</button>
+    </header>
+
+    <div class="controls">
+      <input type="text" id="searchInput" placeholder="Kurum, kadro veya şehir ara...">
+      <select id="kaynakFilter">
+        <option value="ALL">Tüm Kaynaklar</option>
+        <option value="Kariyer Kapısı">Kariyer Kapısı</option>
+        <option value="Resmi Gazete">Resmi Gazete</option>
+        <option value="İŞKUR">İŞKUR</option>
+      </select>
+      <select id="sortSelect">
+        <option value="dateAsc">Son Tarih (Yakından Uzağa)</option>
+        <option value="puanAsc">Puan (Düşükten Yükseğe)</option>
+      </select>
+    </div>
+
+    <div class="meta-bar">
+      <span id="countText">0 aktif ilan</span>
+      <span id="statusText">Yükleniyor...</span>
+    </div>
+
+    <div class="list" id="ilanList"></div>
+  </div>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbwss9v0IIy0Pby4etwY8biLVNdr3Ac7Q--pv3A-kpqsZKcq0dMKYMF9I8CjWk9VU0FhTA/exec";
+
+    let ilanlar = [];
+
+    const ilanList = document.getElementById("ilanList");
+    const countText = document.getElementById("countText");
+    const statusText = document.getElementById("statusText");
+    const searchInput = document.getElementById("searchInput");
+    const kaynakFilter = document.getElementById("kaynakFilter");
+    const sortSelect = document.getElementById("sortSelect");
+
+    document.getElementById("refreshBtn").addEventListener("click", loadData);
+    searchInput.addEventListener("input", render);
+    kaynakFilter.addEventListener("change", render);
+    sortSelect.addEventListener("change", render);
+
+    async function loadData() {
+      statusText.textContent = "Yükleniyor...";
+      try {
+        const res = await fetch(API_URL);
+        const data = await res.json();
+        ilanlar = Array.isArray(data) ? data : [];
+        statusText.textContent = "Canlı veri (Google Sheets)";
+      } catch (e) {
+        ilanlar = [];
+        statusText.textContent = "Bağlantı hatası";
+      }
+      render();
+    }
+
+    function formatTrDate(iso) {
+      if (!iso) return "-";
+      const parts = iso.split("-");
+      if (parts.length !== 3) return iso;
+      return `${parts[2]}.${parts[1]}.${parts[0]}`;
+    }
+
+    function daysLeft(iso) {
+      if (!iso) return null;
+      const target = new Date(iso + "T00:00:00");
+      const now = new Date();
+      now.setHours(0, 0, 0, 0);
+      return Math.ceil((target - now) / (1000 * 60 * 60 * 24));
+    }
+
+    function render() {
+      const q = searchInput.value.trim().toLowerCase();
+      const kaynak = kaynakFilter.value;
+      const sort = sortSelect.value;
+
+      let filtered = ilanlar.filter(item => {
+        if (kaynak !== "ALL" && item.kaynak !== kaynak) return false;
+        if (q) {
+          const text = `${item.kurum} ${item.kadro} ${item.sehir}`.toLowerCase();
+          if (!text.includes(q)) return false;
+        }
+        return true;
+      });
+
+      filtered.sort((a, b) => {
+        if (sort === "puanAsc") {
+          const pa = a.puan === null ? 0 : a.puan;
+          const pb = b.puan === null ? 0 : b.puan;
+          return pa - pb;
+        }
+        return String(a.son_tarih).localeCompare(String(b.son_tarih));
+      });
+
+      countText.textContent = `${filtered.length} aktif ilan`;
+
+      if (filtered.length === 0) {
+        ilanList.innerHTML = `<div class="empty">Şu an şartlarını karşılayan aktif ilan bulunmuyor.</div>`;
+        return;
+      }
+
+      ilanList.innerHTML = filtered.map(item => {
+        const kalan = daysLeft(item.son_tarih);
+        const kalanEtiket = kalan !== null && kalan <= 3
+          ? `<span class="tag tag-warn">Son ${kalan === 0 ? "gün" : kalan + " gün"}</span>`
+          : "";
+        const puanEtiket = item.puan !== null ? `P94 ≥ ${item.puan}` : "KPSS Şartsız";
+        const belgeMetni = item.belgeler && item.belgeler.toLowerCase() !== "yok" && item.belgeler !== "-"
+          ? item.belgeler
+          : "Ek belge istenmiyor";
+
+        return `
+          <div class="card">
+            <div class="card-top">
+              <div>
+                <div class="kurum">${item.kurum}</div>
+                <div class="kadro">${item.kadro}</div>
+              </div>
+              <div class="tags">
+                <span class="tag">${item.kaynak}</span>
+                <span class="tag">${puanEtiket}</span>
+                ${kalanEtiket}
+              </div>
+            </div>
+            <div class="tags">
+              <span class="tag">Belgeler: ${belgeMetni}</span>
+            </div>
+            <div class="card-bottom">
+              <span>${item.sehir || "Türkiye Geneli"} · Son Başvuru: <strong>${formatTrDate(item.son_tarih)}</strong></span>
+              <a class="btn btn-primary" href="${item.link}" target="_blank" rel="noopener noreferrer">İlana Git</a>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    loadData();
+  </script>
+</body>
+</html>
