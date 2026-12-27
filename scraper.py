@@ -23,7 +23,7 @@ def parse_tr_date(text):
     return f"{m.group(3)}-{m.group(2)}-{m.group(1)}"
 
 def scrape_kariyer_kapisi():
-    base_url = "https://isealimkariyerkapisi.cbiko.gov.tr"
+    base_url = "https://kariyerkapisi.gov.tr/isealim"
     items = []
     try:
         html = fetch_html(base_url, encoding="utf-8")
@@ -36,7 +36,7 @@ def scrape_kariyer_kapisi():
             if len(text) < 10:
                 continue
             low = text.lower()
-            if not any(k in low for k in ["alım", "personel", "memur", "işçi", "destek", "şoför", "lise", "ortaöğretim", "sözleşmeli", "ilan"]):
+            if not any(k in low for k in ["alım", "personel", "memur", "işçi", "destek", "şoför", "lise", "ortaöğretim", "sözleşmeli", "ilan", "bilişim"]):
                 continue
             puan_match = re.search(r"(\d{2}(?:[.,]\d{1,2})?)\s*puan", low)
             puan = float(puan_match.group(1).replace(",", ".")) if puan_match else ""
