@@ -221,16 +221,20 @@
       </div>
       <div class="row-2">
         <div class="field">
+          <label for="yas">Yaş</label>
+          <input type="number" id="yas" min="15" max="65" placeholder="Örn: 19" required>
+        </div>
+        <div class="field">
           <label for="cinsiyet">Cinsiyet</label>
           <select id="cinsiyet" required>
             <option value="Erkek">Erkek</option>
             <option value="Kadın">Kadın</option>
           </select>
         </div>
-        <div class="field">
-          <label for="kpssPuan">KPSS Puanı</label>
-          <input type="number" id="kpssPuan" step="0.01" min="0" max="100" placeholder="Örn: 73.95" required>
-        </div>
+      </div>
+      <div class="field">
+        <label for="kpssPuan">KPSS Puanı</label>
+        <input type="number" id="kpssPuan" step="0.01" min="0" max="100" placeholder="Örn: 73.95" required>
       </div>
       <div class="field">
         <label for="sertifikalar">Elinizdeki Sertifikalar / Belgeler (virgülle ayırın)</label>
@@ -322,6 +326,7 @@ function toggleBolumField() {
 function fillForm(p) {
   if (!p) return;
   document.getElementById("adSoyad").value = p.adSoyad || "";
+  document.getElementById("yas").value = p.yas ?? "";
   document.getElementById("cinsiyet").value = p.cinsiyet || "Erkek";
   document.getElementById("kpssPuan").value = p.kpssPuan ?? "";
   document.getElementById("sertifikalar").value = p.sertifikalar || "";
@@ -341,10 +346,11 @@ function showOnboarding() {
 function showApp() {
   onboardingEl.classList.add("hidden");
   appEl.classList.remove("hidden");
+  const yasText = userProfile.yas ? ` • ${userProfile.yas} yaş` : "";
   const bolumText = userProfile.uniOkuyor === "Evet" && userProfile.uniBolum
     ? ` • ${userProfile.uniBolum}`
     : "";
-  userSummaryEl.textContent = `${userProfile.adSoyad} • ${userProfile.cinsiyet} • KPSS: ${userProfile.kpssPuan}${bolumText}`;
+  userSummaryEl.textContent = `${userProfile.adSoyad}${yasText} • ${userProfile.cinsiyet} • KPSS: ${userProfile.kpssPuan}${bolumText}`;
   fetchJobs();
 }
 
@@ -354,6 +360,18 @@ function normalize(str) {
 
 function evaluateJob(job, profile) {
   const reasons = [];
+
+  const userYas = parseInt(profile.yas, 10);
+  const minYas = parseInt(job.min_yas, 10);
+  const maxYas = parseInt(job.max_yas, 10);
+  if (!isNaN(userYas)) {
+    if (!isNaN(minYas) && minYas > 0 && userYas < minYas) {
+      reasons.push(`Yaş yetersiz (En az: ${minYas}, Sizin: ${userYas})`);
+    }
+    if (!isNaN(maxYas) && maxYas > 0 && userYas > maxYas) {
+      reasons.push(`Yaş sınırı aşılmış (En fazla: ${maxYas}, Sizin: ${userYas})`);
+    }
+  }
 
   const puanRaw = job.puan;
   const puanVal = parseFloat(String(puanRaw || "").replace(",", "."));
@@ -484,6 +502,7 @@ profileForm.addEventListener("submit", e => {
   e.preventDefault();
   userProfile = {
     adSoyad: document.getElementById("adSoyad").value.trim(),
+    yas: document.getElementById("yas").value.trim(),
     cinsiyet: document.getElementById("cinsiyet").value,
     kpssPuan: document.getElementById("kpssPuan").value.trim(),
     sertifikalar: document.getElementById("sertifikalar").value.trim(),
