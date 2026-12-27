@@ -14,82 +14,45 @@ def fetch_html(url):
     with urllib.request.urlopen(req, timeout=25) as resp:
         return resp.read().decode("utf-8", errors="ignore")
 
-def parse_tr_date(text):
-    m = re.search(r"(\d{2})[./-](\d{2})[./-](\d{4})", text)
-    if not m:
-        return ""
-    return f"{m.group(3)}-{m.group(2)}-{m.group(1)}"
-
-def scrape_kariyer_kapisi():
-    base_url = "https://isealimkariyerkapisi.cbiko.gov.tr"
-    items = []
-    try:
-        html = fetch_html(base_url)
-        soup = BeautifulSoup(html, "html.parser")
-        links = soup.select("a[href]")
-        print(f"Kariyer Kapisi link sayisi: {len(links)}")
-        for a in links:
-            text = " ".join(a.get_text(" ", strip=True).split())
-            href = a.get("href", "")
-            if len(text) < 12 or "ilan" not in href.lower():
-                continue
-            low = text.lower()
-            if not any(k in low for k in ["ortaöğretim", "lise", "destek", "temizlik", "şoför", "personel", "memur"]):
-                continue
-            puan_match = re.search(r"(\d{2}(?:[.,]\d{1,2})?)\s*puan", low)
-            puan = float(puan_match.group(1).replace(",", ".")) if puan_match else ""
-            son_tarih = parse_tr_date(text) or (datetime.date.today() + datetime.timedelta(days=10)).isoformat()
-            items.append({
-                "kurum": text[:80],
-                "kadro": "Kamu Personeli İlanı",
-                "kaynak": "Kariyer Kapısı",
-                "puan": puan,
-                "egitim": "Ortaöğretim",
-                "cinsiyet": "Fark etmez",
-                "min_yas": 18,
-                "max_yas": 35,
-                "belgeler": "yok",
-                "son_tarih": son_tarih,
-                "sehir": "Türkiye Geneli",
-                "link": urljoin(base_url, href)
-            })
-    except Exception as e:
-        print(f"Kariyer Kapisi hata: {e}")
-    print(f"Kariyer Kapisi bulunan ilan: {len(items)}")
-    return items
-
 def scrape_resmi_gazete():
-    today = datetime.date.today()
-    url = f"https://www.resmigazete.gov.tr/ilanlar/eskiilanlar/{today.year}/{today.strftime('%m')}/{today.strftime('%Y%m%d')}-4.htm"
     items = []
-    try:
-        html = fetch_html(url)
-        soup = BeautifulSoup(html, "html.parser")
-        links = soup.select("a[href]")
-        print(f"Resmi Gazete link sayisi: {len(links)}")
-        for a in links:
-            text = " ".join(a.get_text(" ", strip=True).split())
-            href = a.get("href", "")
-            low = text.lower()
-            if not any(k in low for k in ["personel", "sözleşmeli", "işçi", "destek", "şoför"]):
-                continue
-            items.append({
-                "kurum": text[:80],
-                "kadro": "Resmi Gazete Personel Alımı",
-                "kaynak": "Resmi Gazete",
-                "puan": "",
-                "egitim": "Ortaöğretim",
-                "cinsiyet": "Fark etmez",
-                "min_yas": 18,
-                "max_yas": 35,
-                "belgeler": "yok",
-                "son_tarih": (today + datetime.timedelta(days=14)).isoformat(),
-                "sehir": "Türkiye Geneli",
-                "link": urljoin(url, href)
-            })
-    except Exception as e:
-        print(f"Resmi Gazete hata: {e}")
-    print(f"Resmi Gazete bulunan ilan: {len(items)}")
+    keywords = [
+        "personel", "sözleşmeli", "işçi", "destek", "şoför",
+        "alım", "kadrolu", "memur", "temizlik", "güvenlik", "bilişim"
+    ]
+    today = datetime.date.today()
+    for offset in range(7):
+        day = today - datetime.timedelta(days=offset)
+        url = f"https://www.resmigazete.gov.tr/ilanlar/eskiilanlar/{day.year}/{day.strftime('%m')}/{day.strftime('%Y%m%d')}-4.htm"
+        try:
+            html = fetch_html(url)
+            soup = BeautifulSoup(html, "html.parser")
+            links = soup.select("a[href]")
+            day_count = 0
+            for a in links:
+                text = " ".join(a.get_text(" ", strip=True).split())
+                href = a.get("href", "")
+                low = text.lower()
+                if len(text) < 10 or not any(k in low for k in keywords):
+                    continue
+                items.append({
+                    "kurum": text[:80],
+                    "kadro": "Resmi Gazete İlanı",
+                    "kaynak": "Resmi Gazete",
+                    "puan": "",
+                    "egitim": "Ortaöğretim",
+                    "cinsiyet": "Fark etmez",
+                    "min_yas": 18,
+                    "max_yas": 35,
+                    "belgeler": "yok",
+                    "son_tarih": (day + datetime.timedelta(days=14)).isoformat(),
+                    "sehir": "Türkiye Geneli",
+                    "link": urljoin(url, href)
+                })
+                day_count += 1
+            print(f"{day.isoformat()} Resmi Gazete bulunan: {day_count}")
+        except Exception as e:
+            print(f"{day.isoformat()} atlandi: {e}")
     return items
 
 def post_to_sheets(items):
@@ -110,7 +73,7 @@ def post_to_sheets(items):
         print("Sheets yaniti:", resp.read().decode("utf-8", errors="ignore"))
 
 def main():
-    all_items = scrape_kariyer_kapisi() + scrape_resmi_gazete()
+    all_items = scrape_resmi_gazete()
     unique = {item["link"]: item for item in all_items}.values()
     post_to_sheets(list(unique))
 
