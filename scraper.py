@@ -1,63 +1,59 @@
 import os
-import re
 import json
-import datetime
 import urllib.request
-from urllib.parse import urljoin
-from bs4 import BeautifulSoup
 
 APPS_SCRIPT_URL = os.environ.get("APPS_SCRIPT_URL", "")
+API_URL = "https://api.kariyerkapisi.gov.tr/api/ilan/GetIseAlimPage"
 HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+    "Accept": "application/json"
 }
 
-def fetch_html(url, encoding="utf-8"):
-    req = urllib.request.Request(url, headers=HEADERS)
-    with urllib.request.urlopen(req, timeout=25) as resp:
-        return resp.read().decode(encoding, errors="ignore")
-
-def parse_tr_date(text):
-    m = re.search(r"(\d{2})[./-](\d{2})[./-](\d{4})", text)
-    if not m:
-        return ""
-    return f"{m.group(3)}-{m.group(2)}-{m.group(1)}"
-
 def scrape_kariyer_kapisi():
-    base_url = "https://kariyerkapisi.gov.tr/isealim"
     items = []
     try:
-        html = fetch_html(base_url, encoding="utf-8")
-        soup = BeautifulSoup(html, "html.parser")
-        links = soup.select("a[href]")
-        print(f"Kariyer Kapisi link sayisi: {len(links)}")
-        for a in links:
-            text = " ".join(a.get_text(" ", strip=True).split())
-            href = a.get("href", "")
-            if len(text) < 10:
-                continue
-            low = text.lower()
-            if not any(k in low for k in ["alım", "personel", "memur", "işçi", "destek", "şoför", "lise", "ortaöğretim", "sözleşmeli", "ilan", "bilişim"]):
-                continue
-            puan_match = re.search(r"(\d{2}(?:[.,]\d{1,2})?)\s*puan", low)
-            puan = float(puan_match.group(1).replace(",", ".")) if puan_match else ""
-            son_tarih = parse_tr_date(text) or (datetime.date.today() + datetime.timedelta(days=10)).isoformat()
+        req = urllib.request.Request(API_URL, headers=HEADERS)
+        with urllib.request.urlopen(req, timeout=25) as resp:
+            raw = resp.read().decode("utf-8", errors="ignore")
+            data = json.loads(raw)
+
+        ilanlar = data.get("searchIlan", [])
+        print(f"API'den gelen ham ilan sayisi: {len(ilanlar)}")
+
+        for ilan in ilanlar:
+            guid = ilan.get("guid", "")
+            kurum = (ilan.get("kurumAdi") or "").strip()
+            baslik = (ilan.get("ilanBaslik") or "").strip()
+            tur = (ilan.get("ilanTuru") or "Kamu Personeli İlanı").strip().rstrip(",")
+            bit_tarih = (ilan.get("bitTarih") or "")[:10]
+            basvuru_linki = (ilan.get("basvuruLinki") or "").strip()
+
+            link = basvuru_linki if basvuru_linki else f"https://kariyerkapisi.gov.tr/isealim"
+            if guid and not basvuru_linki:
+                link = f"https://kariyerkapisi.gov.tr/isealim?ilan={guid}"
+
+            kaynak = "Kariyer Kapısı"
+            if "iskur" in basvuru_linki.lower():
+                kaynak = "İŞKUR"
+
             items.append({
-                "kurum": text[:90],
-                "kadro": "Kamu Personeli İlanı",
-                "kaynak": "Kariyer Kapısı",
-                "puan": puan,
+                "kurum": kurum[:90],
+                "kadro": baslik[:140] if baslik else tur,
+                "kaynak": kaynak,
+                "puan": "",
                 "egitim": "Ortaöğretim",
                 "cinsiyet": "Fark etmez",
                 "min_yas": 18,
                 "max_yas": 35,
                 "belgeler": "yok",
-                "son_tarih": son_tarih,
+                "son_tarih": bit_tarih,
                 "sehir": "Türkiye Geneli",
-                "link": urljoin(base_url, href)
+                "link": link
             })
     except Exception as e:
-        print(f"Kariyer Kapisi hata: {e}")
-    print(f"Kariyer Kapisi bulunan ilan: {len(items)}")
+        print(f"Kariyer Kapisi API hata: {e}")
+
+    print(f"Kariyer Kapisi islenen ilan: {len(items)}")
     return items
 
 def post_to_sheets(items):
