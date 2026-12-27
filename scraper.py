@@ -26,7 +26,9 @@ def scrape_kariyer_kapisi():
     try:
         html = fetch_html(base_url)
         soup = BeautifulSoup(html, "html.parser")
-        for a in soup.select("a[href]"):
+        links = soup.select("a[href]")
+        print(f"Kariyer Kapisi link sayisi: {len(links)}")
+        for a in links:
             text = " ".join(a.get_text(" ", strip=True).split())
             href = a.get("href", "")
             if len(text) < 12 or "ilan" not in href.lower():
@@ -51,8 +53,9 @@ def scrape_kariyer_kapisi():
                 "sehir": "Türkiye Geneli",
                 "link": urljoin(base_url, href)
             })
-    except Exception:
-        pass
+    except Exception as e:
+        print(f"Kariyer Kapisi hata: {e}")
+    print(f"Kariyer Kapisi bulunan ilan: {len(items)}")
     return items
 
 def scrape_resmi_gazete():
@@ -62,7 +65,9 @@ def scrape_resmi_gazete():
     try:
         html = fetch_html(url)
         soup = BeautifulSoup(html, "html.parser")
-        for a in soup.select("a[href]"):
+        links = soup.select("a[href]")
+        print(f"Resmi Gazete link sayisi: {len(links)}")
+        for a in links:
             text = " ".join(a.get_text(" ", strip=True).split())
             href = a.get("href", "")
             low = text.lower()
@@ -82,12 +87,17 @@ def scrape_resmi_gazete():
                 "sehir": "Türkiye Geneli",
                 "link": urljoin(url, href)
             })
-    except Exception:
-        pass
+    except Exception as e:
+        print(f"Resmi Gazete hata: {e}")
+    print(f"Resmi Gazete bulunan ilan: {len(items)}")
     return items
 
 def post_to_sheets(items):
-    if not APPS_SCRIPT_URL or not items:
+    print(f"Gonderilecek toplam ilan: {len(items)}")
+    if not APPS_SCRIPT_URL:
+        print("HATA: APPS_SCRIPT_URL bos!")
+        return
+    if not items:
         return
     data = json.dumps(items).encode("utf-8")
     req = urllib.request.Request(
@@ -97,7 +107,7 @@ def post_to_sheets(items):
         method="POST"
     )
     with urllib.request.urlopen(req, timeout=30) as resp:
-        print(resp.read().decode("utf-8", errors="ignore"))
+        print("Sheets yaniti:", resp.read().decode("utf-8", errors="ignore"))
 
 def main():
     all_items = scrape_kariyer_kapisi() + scrape_resmi_gazete()
