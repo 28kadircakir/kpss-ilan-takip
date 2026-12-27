@@ -12,7 +12,7 @@ HEADERS = {"User-Agent": "Mozilla/5.0"}
 def fetch_html(url):
     req = urllib.request.Request(url, headers=HEADERS)
     with urllib.request.urlopen(req, timeout=25) as resp:
-        return resp.read().decode("utf-8", errors="ignore")
+        return resp.read().decode("windows-1254", errors="ignore")
 
 def scrape_resmi_gazete():
     items = []
