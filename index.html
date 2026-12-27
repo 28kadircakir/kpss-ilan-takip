@@ -1,278 +1,519 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Aktif KPSS İlanlarım</title>
-  <style>
-    :root {
-      --bg: #f4f6f9;
-      --card: #ffffff;
-      --text: #111827;
-      --muted: #6b7280;
-      --border: #e5e7eb;
-      --accent: #2563eb;
-      --accent-hover: #1d4ed8;
-      --tag-bg: #eff6ff;
-      --tag-text: #1d4ed8;
-      --warn-bg: #fef3c7;
-      --warn-text: #92400e;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-      padding: 20px 16px 48px;
-    }
-    .container { max-width: 900px; margin: 0 auto; }
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-bottom: 18px;
-    }
-    h1 { font-size: 1.35rem; font-weight: 700; }
-    .subtitle { font-size: 0.85rem; color: var(--muted); }
-    .btn {
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 8px 14px;
-      border-radius: 8px;
-      font-size: 0.85rem;
-      cursor: pointer;
-    }
-    .btn-primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-      text-decoration: none;
-      display: inline-block;
-      font-weight: 500;
-    }
-    .btn-primary:hover { background: var(--accent-hover); }
-    .controls {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 16px;
-    }
-    .controls input, .controls select {
-      padding: 9px 12px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: var(--card);
-      font-size: 0.9rem;
-      color: var(--text);
-    }
-    .controls input { flex: 1; min-width: 200px; }
-    .meta-bar {
-      font-size: 0.85rem;
-      color: var(--muted);
-      margin-bottom: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .list { display: grid; gap: 12px; }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    .kurum { font-size: 0.82rem; color: var(--muted); font-weight: 600; }
-    .kadro { font-size: 1.05rem; font-weight: 700; margin-top: 2px; }
-    .tags { display: flex; gap: 6px; flex-wrap: wrap; }
-    .tag {
-      font-size: 0.78rem;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: var(--tag-bg);
-      color: var(--tag-text);
-      font-weight: 500;
-    }
-    .tag-warn { background: var(--warn-bg); color: var(--warn-text); }
-    .card-bottom {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      padding-top: 8px;
-      border-top: 1px solid var(--border);
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
-    .empty {
-      background: var(--card);
-      border: 1px dashed var(--border);
-      border-radius: 12px;
-      padding: 36px 20px;
-      text-align: center;
-      color: var(--muted);
-      font-size: 0.95rem;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KPSS İlan Takip</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface-hover: #263349;
+    --border: #334155;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --primary: #3b82f6;
+    --primary-hover: #2563eb;
+    --success: #10b981;
+    --danger: #ef4444;
+    --warning: #f59e0b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+  .container { max-width: 1100px; margin: 0 auto; padding: 24px 16px; }
+  .hidden { display: none !important; }
+
+  .onboarding-wrap {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 28px;
+    width: 100%;
+    max-width: 520px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.35);
+  }
+  .card h1 { font-size: 1.5rem; margin-bottom: 6px; }
+  .card p.sub { color: var(--muted); font-size: 0.92rem; margin-bottom: 22px; }
+  .field { margin-bottom: 16px; }
+  .field label { display: block; font-size: 0.88rem; font-weight: 600; margin-bottom: 6px; color: #e2e8f0; }
+  .field input[type="text"],
+  .field input[type="number"],
+  .field select {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 0.95rem;
+    outline: none;
+  }
+  .field input:focus, .field select:focus { border-color: var(--primary); }
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 11px 18px;
+    border-radius: 8px;
+    border: none;
+    background: var(--primary);
+    color: #fff;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .btn:hover { background: var(--primary-hover); }
+  .btn-full { width: 100%; margin-top: 8px; }
+  .btn-outline {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 14px;
+    font-size: 0.85rem;
+  }
+  .btn-outline:hover { background: var(--surface-hover); }
+
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .brand h2 { font-size: 1.35rem; }
+  .user-summary { color: var(--muted); font-size: 0.86rem; margin-top: 2px; }
+  .header-actions { display: flex; gap: 8px; align-items: center; }
+
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tab {
+    padding: 9px 15px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .tab.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+  .badge {
+    background: rgba(255,255,255,0.16);
+    padding: 2px 7px;
+    border-radius: 99px;
+    font-size: 0.78rem;
+  }
+  .search-input {
+    padding: 9px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 0.9rem;
+    min-width: 240px;
+  }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+  .job-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .job-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .job-kurum { font-size: 0.82rem; font-weight: 700; color: #60a5fa; text-transform: uppercase; }
+  .job-kadro { font-size: 1rem; font-weight: 600; color: var(--text); }
+  .status-pill {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 99px;
+    white-space: nowrap;
+  }
+  .status-ok { background: rgba(16,185,129,0.18); color: #34d399; }
+  .status-no { background: rgba(239,68,68,0.18); color: #f87171; }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px; font-size: 0.8rem; color: var(--muted); }
+  .chip {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    padding: 3px 8px;
+    border-radius: 6px;
+  }
+  .reasons {
+    background: rgba(239,68,68,0.1);
+    border: 1px solid rgba(239,68,68,0.3);
+    color: #fca5a5;
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 0.8rem;
+  }
+  .job-footer {
+    margin-top: auto;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.82rem;
+  }
+  .job-link {
+    color: #60a5fa;
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .job-link:hover { text-decoration: underline; }
+  .empty {
+    text-align: center;
+    padding: 48px 16px;
+    color: var(--muted);
+    background: var(--surface);
+    border: 1px dashed var(--border);
+    border-radius: 12px;
+  }
+  .loading { text-align: center; padding: 48px; color: var(--muted); }
+</style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div>
-        <h1>Aktif KPSS İlanlarım</h1>
-        <div class="subtitle">P94: 73.95 · Genel Lise · Erkek · 19 Yaş · B Ehliyet · Hijyen Belgesi</div>
+
+<div id="onboarding" class="onboarding-wrap hidden">
+  <div class="card">
+    <h1>Bilgileriniz</h1>
+    <p class="sub">Size uygun kamu ilanlarını otomatik ayırmak için bilgilerinizi girin. Bilgileriniz tarayıcınızda kaydedilir.</p>
+    <form id="profileForm">
+      <div class="field">
+        <label for="adSoyad">Ad Soyad</label>
+        <input type="text" id="adSoyad" placeholder="Örn: Abdulkadir Çakır" required>
       </div>
-      <button class="btn" id="refreshBtn">Yenile</button>
-    </header>
+      <div class="row-2">
+        <div class="field">
+          <label for="cinsiyet">Cinsiyet</label>
+          <select id="cinsiyet" required>
+            <option value="Erkek">Erkek</option>
+            <option value="Kadın">Kadın</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="kpssPuan">KPSS Puanı</label>
+          <input type="number" id="kpssPuan" step="0.01" min="0" max="100" placeholder="Örn: 73.95" required>
+        </div>
+      </div>
+      <div class="field">
+        <label for="sertifikalar">Elinizdeki Sertifikalar / Belgeler (virgülle ayırın)</label>
+        <input type="text" id="sertifikalar" placeholder="Örn: B Sınıfı Ehliyet, Hijyen Belgesi">
+      </div>
+      <div class="row-2">
+        <div class="field">
+          <label for="liseMezun">Lise Mezunu musunuz?</label>
+          <select id="liseMezun">
+            <option value="Evet">Evet</option>
+            <option value="Hayır">Hayır</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="uniOkuyor">Üniversite Okuyor musunuz?</label>
+          <select id="uniOkuyor">
+            <option value="Evet">Evet</option>
+            <option value="Hayır">Hayır</option>
+          </select>
+        </div>
+      </div>
+      <div class="field" id="bolumField">
+        <label for="uniBolum">Okuyorsanız Ne Okuyorsunuz?</label>
+        <input type="text" id="uniBolum" placeholder="Örn: Bilgisayar Programcılığı">
+      </div>
+      <button type="submit" class="btn btn-full">Kaydet ve İlanları Göster</button>
+    </form>
+  </div>
+</div>
 
-    <div class="controls">
-      <input type="text" id="searchInput" placeholder="Kurum, kadro veya şehir ara...">
-      <select id="kaynakFilter">
-        <option value="ALL">Tüm Kaynaklar</option>
-        <option value="Kariyer Kapısı">Kariyer Kapısı</option>
-        <option value="Resmi Gazete">Resmi Gazete</option>
-        <option value="İŞKUR">İŞKUR</option>
-      </select>
-      <select id="sortSelect">
-        <option value="dateAsc">Son Tarih (Yakından Uzağa)</option>
-        <option value="puanAsc">Puan (Düşükten Yükseğe)</option>
-      </select>
+<div id="app" class="container hidden">
+  <header>
+    <div class="brand">
+      <h2>KPSS İlan Takip</h2>
+      <div id="userSummary" class="user-summary"></div>
     </div>
-
-    <div class="meta-bar">
-      <span id="countText">0 aktif ilan</span>
-      <span id="statusText">Yükleniyor...</span>
+    <div class="header-actions">
+      <button id="refreshBtn" class="btn btn-outline">Yenile</button>
+      <button id="editProfileBtn" class="btn btn-outline">Bilgilerimi Düzenle</button>
     </div>
+  </header>
 
-    <div class="list" id="ilanList"></div>
+  <div class="toolbar">
+    <div class="tabs">
+      <button class="tab active" data-tab="uygun">Uygun Olanlar <span id="countUygun" class="badge">0</span></button>
+      <button class="tab" data-tab="tum">Tüm İlanlar <span id="countTum" class="badge">0</span></button>
+      <button class="tab" data-tab="uygunDegil">Uygun Olmayanlar <span id="countUygunDegil" class="badge">0</span></button>
+    </div>
+    <input type="text" id="searchInput" class="search-input" placeholder="Kurum, kadro veya şehir ara...">
   </div>
 
-  <script>
-    const API_URL = "https://script.google.com/macros/s/AKfycbwss9v0IIy0Pby4etwY8biLVNdr3Ac7Q--pv3A-kpqsZKcq0dMKYMF9I8CjWk9VU0FhTA/exec";
+  <div id="contentArea" class="loading">İlanlar yükleniyor...</div>
+</div>
 
-    let ilanlar = [];
+<script>
+const API_URL = "https://script.google.com/macros/s/AKfycbwss9v0IIy0Pby4etwY8biLVNdr3Ac7Q--pv3A-kpqsZKcq0dMKYMF9I8CjWk9VU0FhTA/exec";
+const PROFILE_KEY = "kpss_takip_profil";
 
-    const ilanList = document.getElementById("ilanList");
-    const countText = document.getElementById("countText");
-    const statusText = document.getElementById("statusText");
-    const searchInput = document.getElementById("searchInput");
-    const kaynakFilter = document.getElementById("kaynakFilter");
-    const sortSelect = document.getElementById("sortSelect");
+let allJobs = [];
+let currentTab = "uygun";
+let userProfile = null;
 
-    document.getElementById("refreshBtn").addEventListener("click", loadData);
-    searchInput.addEventListener("input", render);
-    kaynakFilter.addEventListener("change", render);
-    sortSelect.addEventListener("change", render);
+const onboardingEl = document.getElementById("onboarding");
+const appEl = document.getElementById("app");
+const profileForm = document.getElementById("profileForm");
+const uniOkuyorEl = document.getElementById("uniOkuyor");
+const bolumFieldEl = document.getElementById("bolumField");
+const userSummaryEl = document.getElementById("userSummary");
+const contentAreaEl = document.getElementById("contentArea");
+const searchInputEl = document.getElementById("searchInput");
 
-    async function loadData() {
-      statusText.textContent = "Yükleniyor...";
-      try {
-        const res = await fetch(API_URL);
-        const data = await res.json();
-        ilanlar = Array.isArray(data) ? data : [];
-        statusText.textContent = "Canlı veri (Google Sheets)";
-      } catch (e) {
-        ilanlar = [];
-        statusText.textContent = "Bağlantı hatası";
-      }
-      render();
+function loadProfile() {
+  try {
+    const raw = localStorage.getItem(PROFILE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveProfile(p) {
+  localStorage.setItem(PROFILE_KEY, JSON.stringify(p));
+}
+
+function toggleBolumField() {
+  bolumFieldEl.classList.toggle("hidden", uniOkuyorEl.value !== "Evet");
+}
+
+function fillForm(p) {
+  if (!p) return;
+  document.getElementById("adSoyad").value = p.adSoyad || "";
+  document.getElementById("cinsiyet").value = p.cinsiyet || "Erkek";
+  document.getElementById("kpssPuan").value = p.kpssPuan ?? "";
+  document.getElementById("sertifikalar").value = p.sertifikalar || "";
+  document.getElementById("liseMezun").value = p.liseMezun || "Evet";
+  document.getElementById("uniOkuyor").value = p.uniOkuyor || "Hayır";
+  document.getElementById("uniBolum").value = p.uniBolum || "";
+  toggleBolumField();
+}
+
+function showOnboarding() {
+  fillForm(userProfile);
+  toggleBolumField();
+  onboardingEl.classList.remove("hidden");
+  appEl.classList.add("hidden");
+}
+
+function showApp() {
+  onboardingEl.classList.add("hidden");
+  appEl.classList.remove("hidden");
+  const bolumText = userProfile.uniOkuyor === "Evet" && userProfile.uniBolum
+    ? ` • ${userProfile.uniBolum}`
+    : "";
+  userSummaryEl.textContent = `${userProfile.adSoyad} • ${userProfile.cinsiyet} • KPSS: ${userProfile.kpssPuan}${bolumText}`;
+  fetchJobs();
+}
+
+function normalize(str) {
+  return String(str || "").toLocaleLowerCase("tr-TR").trim();
+}
+
+function evaluateJob(job, profile) {
+  const reasons = [];
+
+  const puanRaw = job.puan;
+  const puanVal = parseFloat(String(puanRaw || "").replace(",", "."));
+  const userPuan = parseFloat(profile.kpssPuan);
+  if (!isNaN(puanVal) && puanVal > 0 && !isNaN(userPuan) && userPuan < puanVal) {
+    reasons.push(`KPSS puanı yetersiz (Gereken: ${puanVal}, Sizin: ${userPuan})`);
+  }
+
+  const reqGender = normalize(job.cinsiyet);
+  const userGender = normalize(profile.cinsiyet);
+  if (reqGender && !["fark etmez", "tümü", "hepsi", "-", "yok"].includes(reqGender)) {
+    if (reqGender.includes("kadın") && !userGender.includes("kadın")) {
+      reasons.push("Cinsiyet şartı: Yalnızca Kadın");
+    } else if (reqGender.includes("erkek") && !userGender.includes("erkek")) {
+      reasons.push("Cinsiyet şartı: Yalnızca Erkek");
     }
+  }
 
-    function formatTrDate(iso) {
-      if (!iso) return "-";
-      const parts = iso.split("-");
-      if (parts.length !== 3) return iso;
-      return `${parts[2]}.${parts[1]}.${parts[0]}`;
+  const reqEdu = normalize(job.egitim);
+  if (reqEdu) {
+    if (reqEdu.includes("lisans") && !reqEdu.includes("ön lisans") && !reqEdu.includes("önlisans") && !reqEdu.includes("ortaöğretim")) {
+      reasons.push(`Eğitim şartı: ${job.egitim}`);
+    } else if ((reqEdu.includes("ortaöğretim") || reqEdu.includes("lise")) && profile.liseMezun !== "Evet") {
+      reasons.push("Lise mezuniyeti gerekiyor");
     }
+  }
 
-    function daysLeft(iso) {
-      if (!iso) return null;
-      const target = new Date(iso + "T00:00:00");
-      const now = new Date();
-      now.setHours(0, 0, 0, 0);
-      return Math.ceil((target - now) / (1000 * 60 * 60 * 24));
+  const reqBelge = normalize(job.belgeler);
+  if (reqBelge && !["yok", "-", "belirtilmedi", ""].includes(reqBelge)) {
+    const userCerts = normalize(profile.sertifikalar);
+    const parts = reqBelge.split(/[,;]+/).map(s => s.trim()).filter(Boolean);
+    const missing = parts.filter(part => !userCerts.includes(part));
+    if (missing.length > 0) {
+      reasons.push(`Eksik belge/sertifika: ${missing.join(", ")}`);
     }
+  }
 
-    function render() {
-      const q = searchInput.value.trim().toLowerCase();
-      const kaynak = kaynakFilter.value;
-      const sort = sortSelect.value;
+  return { eligible: reasons.length === 0, reasons };
+}
 
-      let filtered = ilanlar.filter(item => {
-        if (kaynak !== "ALL" && item.kaynak !== kaynak) return false;
-        if (q) {
-          const text = `${item.kurum} ${item.kadro} ${item.sehir}`.toLowerCase();
-          if (!text.includes(q)) return false;
-        }
-        return true;
-      });
+function escapeHtml(text) {
+  return String(text || "").replace(/[&<>"']/g, ch => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[ch]));
+}
 
-      filtered.sort((a, b) => {
-        if (sort === "puanAsc") {
-          const pa = a.puan === null ? 0 : a.puan;
-          const pb = b.puan === null ? 0 : b.puan;
-          return pa - pb;
-        }
-        return String(a.son_tarih).localeCompare(String(b.son_tarih));
-      });
+function renderJobs() {
+  const q = normalize(searchInputEl.value);
+  const evaluated = allJobs.map(job => {
+    const check = evaluateJob(job, userProfile);
+    return { job, ...check };
+  });
 
-      countText.textContent = `${filtered.length} aktif ilan`;
+  const uygunList = evaluated.filter(x => x.eligible);
+  const uygunDegilList = evaluated.filter(x => !x.eligible);
 
-      if (filtered.length === 0) {
-        ilanList.innerHTML = `<div class="empty">Şu an şartlarını karşılayan aktif ilan bulunmuyor.</div>`;
-        return;
-      }
+  document.getElementById("countUygun").textContent = uygunList.length;
+  document.getElementById("countTum").textContent = evaluated.length;
+  document.getElementById("countUygunDegil").textContent = uygunDegilList.length;
 
-      ilanList.innerHTML = filtered.map(item => {
-        const kalan = daysLeft(item.son_tarih);
-        const kalanEtiket = kalan !== null && kalan <= 3
-          ? `<span class="tag tag-warn">Son ${kalan === 0 ? "gün" : kalan + " gün"}</span>`
-          : "";
-        const puanEtiket = item.puan !== null ? `P94 ≥ ${item.puan}` : "KPSS Şartsız";
-        const belgeMetni = item.belgeler && item.belgeler.toLowerCase() !== "yok" && item.belgeler !== "-"
-          ? item.belgeler
-          : "Ek belge istenmiyor";
+  let list = evaluated;
+  if (currentTab === "uygun") list = uygunList;
+  if (currentTab === "uygunDegil") list = uygunDegilList;
 
-        return `
-          <div class="card">
-            <div class="card-top">
-              <div>
-                <div class="kurum">${item.kurum}</div>
-                <div class="kadro">${item.kadro}</div>
-              </div>
-              <div class="tags">
-                <span class="tag">${item.kaynak}</span>
-                <span class="tag">${puanEtiket}</span>
-                ${kalanEtiket}
-              </div>
-            </div>
-            <div class="tags">
-              <span class="tag">Belgeler: ${belgeMetni}</span>
-            </div>
-            <div class="card-bottom">
-              <span>${item.sehir || "Türkiye Geneli"} · Son Başvuru: <strong>${formatTrDate(item.son_tarih)}</strong></span>
-              <a class="btn btn-primary" href="${item.link}" target="_blank" rel="noopener noreferrer">İlana Git</a>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
+  if (q) {
+    list = list.filter(({ job }) => {
+      const hay = normalize(`${job.kurum} ${job.kadro} ${job.sehir} ${job.kaynak} ${job.egitim}`);
+      return hay.includes(q);
+    });
+  }
 
-    loadData();
-  </script>
+  if (list.length === 0) {
+    contentAreaEl.className = "empty";
+    contentAreaEl.textContent = "Bu sekmede gösterilecek ilan bulunamadı.";
+    return;
+  }
+
+  contentAreaEl.className = "grid";
+  contentAreaEl.innerHTML = list.map(({ job, eligible, reasons }) => {
+    const puanText = job.puan ? `KPSS: ${job.puan}` : "KPSS: İlandan kontrol et";
+    const statusHtml = eligible
+      ? `<span class="status-pill status-ok">Uygun</span>`
+      : `<span class="status-pill status-no">Uygun Değil</span>`;
+    const reasonsHtml = !eligible
+      ? `<div class="reasons">${escapeHtml(reasons.join(" • "))}</div>`
+      : "";
+    const link = job.link || "https://kariyerkapisi.gov.tr/isealim";
+    return `
+      <div class="job-card">
+        <div class="job-top">
+          <div class="job-kurum">${escapeHtml(job.kurum || "Kurum Belirtilmedi")}</div>
+          ${statusHtml}
+        </div>
+        <div class="job-kadro">${escapeHtml(job.kadro || "Kamu Personeli İlanı")}</div>
+        <div class="meta">
+          <span class="chip">${escapeHtml(job.kaynak || "Kariyer Kapısı")}</span>
+          <span class="chip">${escapeHtml(puanText)}</span>
+          <span class="chip">${escapeHtml(job.egitim || "Belirtilmedi")}</span>
+          <span class="chip">${escapeHtml(job.sehir || "Türkiye Geneli")}</span>
+        </div>
+        ${reasonsHtml}
+        <div class="job-footer">
+          <span>Son Tarih: ${escapeHtml(job.son_tarih || "-")}</span>
+          <a class="job-link" href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer">İlana Git →</a>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+async function fetchJobs() {
+  contentAreaEl.className = "loading";
+  contentAreaEl.textContent = "İlanlar yükleniyor...";
+  try {
+    const res = await fetch(API_URL, { cache: "no-store" });
+    const data = await res.json();
+    allJobs = Array.isArray(data) ? data : (data.items || data.data || []);
+    renderJobs();
+  } catch (err) {
+    contentAreaEl.className = "empty";
+    contentAreaEl.textContent = "İlanlar yüklenirken bir hata oluştu. Lütfen sayfayı yenileyin.";
+  }
+}
+
+uniOkuyorEl.addEventListener("change", toggleBolumField);
+
+profileForm.addEventListener("submit", e => {
+  e.preventDefault();
+  userProfile = {
+    adSoyad: document.getElementById("adSoyad").value.trim(),
+    cinsiyet: document.getElementById("cinsiyet").value,
+    kpssPuan: document.getElementById("kpssPuan").value.trim(),
+    sertifikalar: document.getElementById("sertifikalar").value.trim(),
+    liseMezun: document.getElementById("liseMezun").value,
+    uniOkuyor: document.getElementById("uniOkuyor").value,
+    uniBolum: document.getElementById("uniBolum").value.trim()
+  };
+  saveProfile(userProfile);
+  showApp();
+});
+
+document.getElementById("editProfileBtn").addEventListener("click", showOnboarding);
+document.getElementById("refreshBtn").addEventListener("click", fetchJobs);
+searchInputEl.addEventListener("input", renderJobs);
+
+document.querySelectorAll(".tab").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+    btn.classList.add("active");
+    currentTab = btn.dataset.tab;
+    renderJobs();
+  });
+});
+
+userProfile = loadProfile();
+if (userProfile) {
+  showApp();
+} else {
+  showOnboarding();
+}
+</script>
 </body>
 </html>
