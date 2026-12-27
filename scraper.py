@@ -11,11 +11,18 @@ HEADERS = {
     "Origin": "https://kariyerkapisi.gov.tr",
     "Referer": "https://kariyerkapisi.gov.tr/"
 }
+PAYLOAD = {
+    "krM_ID": 0,
+    "searchText": "",
+    "il": "0",
+    "ilanTuru": "0"
+}
 
 def scrape_kariyer_kapisi():
     items = []
     try:
-        req = urllib.request.Request(API_URL, data=b"{}", headers=HEADERS, method="POST")
+        body = json.dumps(PAYLOAD).encode("utf-8")
+        req = urllib.request.Request(API_URL, data=body, headers=HEADERS, method="POST")
         with urllib.request.urlopen(req, timeout=25) as resp:
             raw = resp.read().decode("utf-8", errors="ignore")
             data = json.loads(raw)
