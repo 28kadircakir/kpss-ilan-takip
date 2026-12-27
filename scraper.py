@@ -6,13 +6,16 @@ APPS_SCRIPT_URL = os.environ.get("APPS_SCRIPT_URL", "")
 API_URL = "https://api.kariyerkapisi.gov.tr/api/ilan/GetIseAlimPage"
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-    "Accept": "application/json"
+    "Accept": "application/json",
+    "Content-Type": "application/json",
+    "Origin": "https://kariyerkapisi.gov.tr",
+    "Referer": "https://kariyerkapisi.gov.tr/"
 }
 
 def scrape_kariyer_kapisi():
     items = []
     try:
-        req = urllib.request.Request(API_URL, headers=HEADERS)
+        req = urllib.request.Request(API_URL, data=b"{}", headers=HEADERS, method="POST")
         with urllib.request.urlopen(req, timeout=25) as resp:
             raw = resp.read().decode("utf-8", errors="ignore")
             data = json.loads(raw)
@@ -28,7 +31,7 @@ def scrape_kariyer_kapisi():
             bit_tarih = (ilan.get("bitTarih") or "")[:10]
             basvuru_linki = (ilan.get("basvuruLinki") or "").strip()
 
-            link = basvuru_linki if basvuru_linki else f"https://kariyerkapisi.gov.tr/isealim"
+            link = basvuru_linki if basvuru_linki else "https://kariyerkapisi.gov.tr/isealim"
             if guid and not basvuru_linki:
                 link = f"https://kariyerkapisi.gov.tr/isealim?ilan={guid}"
 
